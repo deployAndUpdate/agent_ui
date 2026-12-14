@@ -31,7 +31,9 @@ async function main(): Promise<void> {
 
   if (!sessionId || !file) usage();
 
-  const abs = path.isAbsolute(file!) ? file! : path.resolve(process.cwd(), file!);
+  // npm workspaces run the script from packages/cli; INIT_CWD is where the user ran `npm run agent`.
+  const baseDir = process.env.INIT_CWD ?? process.cwd();
+  const abs = path.isAbsolute(file!) ? file! : path.resolve(baseDir, file!);
   const manifest = JSON.parse(await fs.readFile(abs, 'utf8'));
 
   const result = await submitTuiManifestWithSelfHealing({
